@@ -1,12 +1,16 @@
-[gd_scene load_steps=3 format=3 uid="uid://main"]
+[gd_scene load_steps=4 format=3 uid="uid://main"]
 
 [ext_resource type="Script" path="res://scripts/Game.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/Frog.tscn" id="2_frog"]
+[ext_resource type="Script" path="res://scripts/WorldGenerator.gd" id="3_worldgen"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_game")
 
 [node name="World" type="Node2D" parent="."]
+
+[node name="WorldGenerator" type="Node2D" parent="World"]
+script = ExtResource("3_worldgen")
 
 [node name="Frog" parent="World" instance=ExtResource("2_frog")]
 
