@@ -1,0 +1,29 @@
+[gd_scene load_steps=2 format=3 uid="uid://main"]
+
+[ext_resource type="Script" path="res://scripts/Game.gd" id="1_game"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(160, 240)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="DistanceLabel" type="Label" parent="HUD"]
+offset_left = 140.0
+offset_top = 10.0
+offset_right = 180.0
+offset_bottom = 33.0
+text = "0"
+horizontal_alignment = 1
+
+[node name="HighScoreLabel" type="Label" parent="HUD"]
+offset_left = 120.0
+offset_top = 35.0
+offset_right = 200.0
+offset_bottom = 58.0
+text = "Best: 0"
+horizontal_alignment = 1
