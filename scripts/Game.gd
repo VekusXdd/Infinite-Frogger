@@ -3,6 +3,7 @@ extends Node2D
 enum GameState { TITLE, PLAYING, DEAD }
 
 const TILE_SIZE := 32
+const SAVE_PATH := "user://highscore.save"
 
 var state: GameState = GameState.TITLE
 var distance: int = 0
@@ -22,12 +23,12 @@ var scroll_speed: float = 30.0
 @onready var title_high_score_label: Label = $TitleOverlay/HighScoreLabel
 
 func _ready() -> void:
+	load_high_score()
 	update_hud()
 	death_overlay.visible = false
 	title_overlay.visible = true
 	frog.died.connect(_on_frog_died)
 	frog.moved_up.connect(_on_frog_moved_up)
-	# Hide game elements on title
 	world.visible = false
 	$HUD.visible = false
 
@@ -68,11 +69,25 @@ func restart_game() -> void:
 	state = GameState.PLAYING
 	update_hud()
 
+func load_high_score() -> void:
+	if FileAccess.file_exists(SAVE_PATH):
+		var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+		if file:
+			high_score = file.get_32()
+			file.close()
+
+func save_high_score() -> void:
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file:
+		file.store_32(high_score)
+		file.close()
+
 func _on_frog_died() -> void:
 	state = GameState.DEAD
 	var is_new_best := distance > high_score
 	if is_new_best:
 		high_score = distance
+		save_high_score()
 
 	death_score_label.text = str(distance)
 	new_best_label.visible = is_new_best
