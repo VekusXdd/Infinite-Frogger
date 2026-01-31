@@ -12,6 +12,8 @@ var car_speed: float = 50.0
 var spawn_interval: float = 2.0
 var spawn_timer: float = 0.0
 var allow_trucks := false
+var bidirectional := false
+var spawn_timer_reverse: float = 0.0
 
 @onready var tiles: Node2D = $Tiles
 @onready var cars: Node2D = $Cars
@@ -35,18 +37,24 @@ func generate_tiles() -> void:
 func spawn_initial_cars() -> void:
 	var num_cars := randi_range(2, 3)
 	for i in range(num_cars):
-		var vehicle := create_random_vehicle()
+		var dir := car_direction
+		if bidirectional and randi() % 2 == 0:
+			dir = -car_direction
+		var vehicle := create_vehicle_with_direction(dir)
 		vehicle.position = Vector2(randf_range(0, SCREEN_WIDTH), TILE_SIZE / 2)
 		cars.add_child(vehicle)
 
 func create_random_vehicle() -> Area2D:
+	return create_vehicle_with_direction(car_direction)
+
+func create_vehicle_with_direction(dir: int) -> Area2D:
 	var vehicle: Area2D
-	if allow_trucks and randf() < 0.3:  # 30% trucks when allowed
+	if allow_trucks and randf() < 0.3:
 		vehicle = truck_scene.instantiate()
 	else:
 		vehicle = car_scene.instantiate()
 
-	vehicle.direction = car_direction
+	vehicle.direction = dir
 	vehicle.speed = car_speed
 	return vehicle
 
@@ -54,24 +62,32 @@ func _process(delta: float) -> void:
 	spawn_timer += delta
 	if spawn_timer >= spawn_interval:
 		spawn_timer = 0.0
-		spawn_vehicle()
+		spawn_vehicle(car_direction)
+
+	if bidirectional:
+		spawn_timer_reverse += delta
+		if spawn_timer_reverse >= spawn_interval * 1.5:
+			spawn_timer_reverse = 0.0
+			spawn_vehicle(-car_direction)
 
 	for car in cars.get_children():
-		if car_direction > 0 and car.position.x > SCREEN_WIDTH + 60:
+		var dir: int = car.direction
+		if dir > 0 and car.position.x > SCREEN_WIDTH + 60:
 			car.queue_free()
-		elif car_direction < 0 and car.position.x < -60:
+		elif dir < 0 and car.position.x < -60:
 			car.queue_free()
 
-func spawn_vehicle() -> void:
-	var vehicle := create_random_vehicle()
-	if car_direction > 0:
+func spawn_vehicle(dir: int) -> void:
+	var vehicle := create_vehicle_with_direction(dir)
+	if dir > 0:
 		vehicle.position = Vector2(-40, TILE_SIZE / 2)
 	else:
 		vehicle.position = Vector2(SCREEN_WIDTH + 40, TILE_SIZE / 2)
 	cars.add_child(vehicle)
 
-func setup(direction: int, speed: float, interval: float, trucks: bool = false) -> void:
+func setup(direction: int, speed: float, interval: float, trucks: bool = false, bidir: bool = false) -> void:
 	car_direction = direction
 	car_speed = speed
 	spawn_interval = interval
 	allow_trucks = trucks
+	bidirectional = bidir
