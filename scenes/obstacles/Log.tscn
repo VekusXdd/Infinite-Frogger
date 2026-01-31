@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3 uid="uid://log"]
+
+[ext_resource type="Texture2D" path="res://Assets/log.png" id="1_texture"]
+[ext_resource type="Script" path="res://scripts/obstacles/Log.gd" id="2_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_log"]
+size = Vector2(64, 24)
+
+[node name="Log" type="Node2D"]
+script = ExtResource("2_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_texture")
+
+[node name="Platform" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform"]
+shape = SubResource("RectangleShape2D_log")
