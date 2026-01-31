@@ -11,15 +11,16 @@ var car_direction: int = 1
 var car_speed: float = 50.0
 var spawn_interval: float = 2.0
 var spawn_timer: float = 0.0
+var allow_trucks := false
 
 @onready var tiles: Node2D = $Tiles
 @onready var cars: Node2D = $Cars
 
 var car_scene := preload("res://scenes/obstacles/Car.tscn")
+var truck_scene := preload("res://scenes/obstacles/Truck.tscn")
 
 func _ready() -> void:
 	generate_tiles()
-	# Spawn initial cars
 	spawn_initial_cars()
 
 func generate_tiles() -> void:
@@ -27,44 +28,50 @@ func generate_tiles() -> void:
 		var tile := Sprite2D.new()
 		tile.texture = preload("res://Assets/tiles.png")
 		tile.region_enabled = true
-		tile.region_rect = Rect2(0, 32, 32, 32)  # Road/dark tile
+		tile.region_rect = Rect2(0, 32, 32, 32)
 		tile.position = Vector2(x * TILE_SIZE + TILE_SIZE / 2, TILE_SIZE / 2)
 		tiles.add_child(tile)
 
 func spawn_initial_cars() -> void:
-	# Spawn 2-3 cars at random positions
 	var num_cars := randi_range(2, 3)
 	for i in range(num_cars):
-		var car := car_scene.instantiate()
-		car.direction = car_direction
-		car.speed = car_speed
-		car.position = Vector2(randf_range(0, SCREEN_WIDTH), TILE_SIZE / 2)
-		cars.add_child(car)
+		var vehicle := create_random_vehicle()
+		vehicle.position = Vector2(randf_range(0, SCREEN_WIDTH), TILE_SIZE / 2)
+		cars.add_child(vehicle)
+
+func create_random_vehicle() -> Area2D:
+	var vehicle: Area2D
+	if allow_trucks and randf() < 0.3:  # 30% trucks when allowed
+		vehicle = truck_scene.instantiate()
+	else:
+		vehicle = car_scene.instantiate()
+
+	vehicle.direction = car_direction
+	vehicle.speed = car_speed
+	return vehicle
 
 func _process(delta: float) -> void:
 	spawn_timer += delta
 	if spawn_timer >= spawn_interval:
 		spawn_timer = 0.0
-		spawn_car()
+		spawn_vehicle()
 
-	# Remove cars that are off screen
 	for car in cars.get_children():
-		if car_direction > 0 and car.position.x > SCREEN_WIDTH + 50:
+		if car_direction > 0 and car.position.x > SCREEN_WIDTH + 60:
 			car.queue_free()
-		elif car_direction < 0 and car.position.x < -50:
+		elif car_direction < 0 and car.position.x < -60:
 			car.queue_free()
 
-func spawn_car() -> void:
-	var car := car_scene.instantiate()
-	car.direction = car_direction
-	car.speed = car_speed
+func spawn_vehicle() -> void:
+	var vehicle := create_random_vehicle()
 	if car_direction > 0:
-		car.position = Vector2(-30, TILE_SIZE / 2)
+		vehicle.position = Vector2(-40, TILE_SIZE / 2)
 	else:
-		car.position = Vector2(SCREEN_WIDTH + 30, TILE_SIZE / 2)
-	cars.add_child(car)
+		vehicle.position = Vector2(SCREEN_WIDTH + 40, TILE_SIZE / 2)
+	cars.add_child(vehicle)
 
-func setup(direction: int, speed: float, interval: float) -> void:
+func setup(direction: int, speed: float, interval: float, trucks: bool = false) -> void:
 	car_direction = direction
 	car_speed = speed
 	spawn_interval = interval
+	allow_trucks = trucks

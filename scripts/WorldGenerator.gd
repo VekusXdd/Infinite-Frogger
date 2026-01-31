@@ -45,7 +45,8 @@ func spawn_next_row() -> void:
 			var speed := randf_range(40.0, 80.0) + current_distance * 0.05
 			var interval := randf_range(1.5, 2.5) - current_distance * 0.001
 			interval = max(interval, 0.8)
-			row.setup(dir, speed, interval)
+			var allow_trucks := current_distance >= 750
+			row.setup(dir, speed, interval, allow_trucks)
 		"river":
 			row = river_row_scene.instantiate()
 			var dir := 1 if randi() % 2 == 0 else -1
