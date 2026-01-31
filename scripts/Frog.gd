@@ -44,7 +44,7 @@ func _input(event: InputEvent) -> void:
 			is_touching = false
 
 	elif event is InputEventScreenDrag and is_touching:
-		var swipe := event.position - touch_start
+		var swipe: Vector2 = event.position - touch_start
 		if swipe.length() > SWIPE_THRESHOLD:
 			is_touching = false
 			var direction := get_swipe_direction(swipe)
