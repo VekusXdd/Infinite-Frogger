@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3 uid="uid://car"]
+
+[ext_resource type="Texture2D" path="res://Assets/cars.png" id="1_texture"]
+[ext_resource type="Script" path="res://scripts/obstacles/Car.gd" id="2_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_car"]
+size = Vector2(28, 24)
+
+[node name="Car" type="Area2D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("2_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_texture")
+hframes = 2
+vframes = 2
+frame = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_car")

@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3 uid="uid://roadrow"]
+
+[ext_resource type="Texture2D" path="res://Assets/tiles.png" id="1_tiles"]
+[ext_resource type="Script" path="res://scripts/rows/RoadRow.gd" id="2_script"]
+
+[node name="RoadRow" type="Node2D"]
+script = ExtResource("2_script")
+
+[node name="Tiles" type="Node2D" parent="."]
+
+[node name="Cars" type="Node2D" parent="."]
