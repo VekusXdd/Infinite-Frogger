@@ -1,11 +1,14 @@
-[gd_scene load_steps=2 format=3 uid="uid://main"]
+[gd_scene load_steps=3 format=3 uid="uid://main"]
 
 [ext_resource type="Script" path="res://scripts/Game.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://scenes/Frog.tscn" id="2_frog"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_game")
 
 [node name="World" type="Node2D" parent="."]
+
+[node name="Frog" parent="World" instance=ExtResource("2_frog")]
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(160, 240)
