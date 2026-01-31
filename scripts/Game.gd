@@ -15,9 +15,13 @@ var scroll_speed: float = 30.0
 @onready var frog: Area2D = $World/Frog
 @onready var distance_label: Label = $HUD/DistanceLabel
 @onready var high_score_label: Label = $HUD/HighScoreLabel
+@onready var death_overlay: CanvasLayer = $DeathOverlay
+@onready var death_score_label: Label = $DeathOverlay/ScoreLabel
+@onready var new_best_label: Label = $DeathOverlay/NewBestLabel
 
 func _ready() -> void:
 	update_hud()
+	death_overlay.visible = false
 	frog.died.connect(_on_frog_died)
 	frog.moved_up.connect(_on_frog_moved_up)
 
@@ -27,19 +31,14 @@ func _process(delta: float) -> void:
 			if Input.is_action_just_pressed("ui_accept"):
 				start_game()
 		GameState.PLAYING:
-			# Auto-scroll
 			world_generator.update_scroll(delta, scroll_speed)
-
-			# Move frog down with scroll (in world space)
 			frog.position.y += scroll_speed * delta
 
-			# Check if frog pushed off bottom
 			if frog.position.y > 480:
 				frog.die()
 
-			# Update scroll speed based on distance
 			scroll_speed = base_scroll_speed + distance * 0.1
-			scroll_speed = min(scroll_speed, 120.0)  # Cap max speed
+			scroll_speed = min(scroll_speed, 120.0)
 
 		GameState.DEAD:
 			if Input.is_action_just_pressed("ui_accept"):
@@ -52,6 +51,7 @@ func start_game() -> void:
 	update_hud()
 
 func restart_game() -> void:
+	death_overlay.visible = false
 	world_generator.reset()
 	frog.reset()
 	distance = 0
@@ -61,8 +61,13 @@ func restart_game() -> void:
 
 func _on_frog_died() -> void:
 	state = GameState.DEAD
-	if distance > high_score:
+	var is_new_best := distance > high_score
+	if is_new_best:
 		high_score = distance
+
+	death_score_label.text = str(distance)
+	new_best_label.visible = is_new_best
+	death_overlay.visible = true
 	update_hud()
 
 func _on_frog_moved_up() -> void:
