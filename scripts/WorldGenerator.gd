@@ -52,7 +52,8 @@ func spawn_next_row() -> void:
 			var speed := randf_range(30.0, 60.0) + current_distance * 0.03
 			var interval := randf_range(2.0, 3.0) - current_distance * 0.001
 			interval = max(interval, 1.0)
-			row.setup(dir, speed, interval)
+			var allow_crocs := current_distance >= 500
+			row.setup(dir, speed, interval, allow_crocs)
 
 	row.position.y = next_row_y
 	add_child(row)

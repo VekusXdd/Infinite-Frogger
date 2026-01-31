@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3 uid="uid://crocodile"]
+
+[ext_resource type="Texture2D" path="res://Assets/croc.png" id="1_texture"]
+[ext_resource type="Script" path="res://scripts/obstacles/Crocodile.gd" id="2_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_croc"]
+size = Vector2(56, 24)
+
+[node name="Crocodile" type="Node2D"]
+script = ExtResource("2_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_texture")
+hframes = 2
+frame = 0
+
+[node name="Platform" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform"]
+shape = SubResource("RectangleShape2D_croc")
+
+[node name="DeathZone" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 1
+visible = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DeathZone"]
+shape = SubResource("RectangleShape2D_croc")

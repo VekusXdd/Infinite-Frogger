@@ -10,6 +10,7 @@ var row_type := RowType.RIVER
 var platform_direction: int = 1
 var platform_speed: float = 40.0
 var spawn_interval: float = 2.5
+var allow_crocodiles := false
 
 @onready var tiles: Node2D = $Tiles
 @onready var platforms: Node2D = $Platforms
@@ -17,6 +18,7 @@ var spawn_interval: float = 2.5
 
 var log_scene := preload("res://scenes/obstacles/Log.tscn")
 var lilypad_scene := preload("res://scenes/obstacles/Lilypad.tscn")
+var crocodile_scene := preload("res://scenes/obstacles/Crocodile.tscn")
 var spawn_timer: float = 0.0
 
 func _ready() -> void:
@@ -43,10 +45,15 @@ func spawn_initial_platforms() -> void:
 
 func create_random_platform() -> Node2D:
 	var platform: Node2D
-	if randf() < 0.7:  # 70% logs, 30% lilypads
+	var roll := randf()
+
+	if allow_crocodiles and roll < 0.2:  # 20% crocs when allowed
+		platform = crocodile_scene.instantiate()
+	elif roll < 0.7:  # 50% logs
 		platform = log_scene.instantiate()
-	else:
+	else:  # 30% lilypads
 		platform = lilypad_scene.instantiate()
+
 	platform.direction = platform_direction
 	platform.speed = platform_speed
 	return platform
@@ -77,7 +84,8 @@ func _on_water_entered(area: Area2D) -> void:
 		if area.on_platform == null:
 			area.die()
 
-func setup(direction: int, speed: float, interval: float) -> void:
+func setup(direction: int, speed: float, interval: float, crocs: bool = false) -> void:
 	platform_direction = direction
 	platform_speed = speed
 	spawn_interval = interval
+	allow_crocodiles = crocs
