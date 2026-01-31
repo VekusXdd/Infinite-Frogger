@@ -5,17 +5,20 @@ signal moved_up
 
 const TILE_SIZE := 32
 const GRID_WIDTH := 10
+const SWIPE_THRESHOLD := 30.0
 
 var grid_pos := Vector2i(4, 12)
 var is_dead := false
 var on_platform: Area2D = null
+var touch_start: Vector2 = Vector2.ZERO
+var is_touching := false
 
 @onready var sprite: Sprite2D = $Sprite2D
 
 func _ready() -> void:
 	snap_to_grid()
-	collision_layer = 1  # frog layer
-	collision_mask = 2 | 4  # deadly + platform layers
+	collision_layer = 1
+	collision_mask = 6
 	area_entered.connect(_on_area_entered)
 	area_exited.connect(_on_area_exited)
 
@@ -23,13 +26,47 @@ func _process(delta: float) -> void:
 	if is_dead:
 		return
 
-	# Ride platform
 	if on_platform:
 		position.x += on_platform.get_parent().speed * on_platform.get_parent().direction * delta
-		# Update grid_pos based on actual position
 		grid_pos.x = int(position.x / TILE_SIZE)
 
 	handle_input()
+
+func _input(event: InputEvent) -> void:
+	if is_dead:
+		return
+
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			touch_start = event.position
+			is_touching = true
+		else:
+			is_touching = false
+
+	elif event is InputEventScreenDrag and is_touching:
+		var swipe := event.position - touch_start
+		if swipe.length() > SWIPE_THRESHOLD:
+			is_touching = false
+			var direction := get_swipe_direction(swipe)
+			if direction != Vector2i.ZERO:
+				try_move(direction)
+				set_sprite_for_direction(direction)
+
+func get_swipe_direction(swipe: Vector2) -> Vector2i:
+	if abs(swipe.x) > abs(swipe.y):
+		return Vector2i(1, 0) if swipe.x > 0 else Vector2i(-1, 0)
+	else:
+		return Vector2i(0, 1) if swipe.y > 0 else Vector2i(0, -1)
+
+func set_sprite_for_direction(direction: Vector2i) -> void:
+	if direction == Vector2i(0, -1):
+		sprite.frame = 0
+	elif direction == Vector2i(0, 1):
+		sprite.frame = 4
+	elif direction == Vector2i(-1, 0):
+		sprite.frame = 6
+	elif direction == Vector2i(1, 0):
+		sprite.frame = 2
 
 func handle_input() -> void:
 	var direction := Vector2i.ZERO
@@ -57,7 +94,7 @@ func try_move(direction: Vector2i) -> void:
 	var moving_up := direction.y < 0 and new_pos.y < grid_pos.y
 
 	grid_pos = new_pos
-	on_platform = null  # Leave platform when hopping
+	on_platform = null
 	snap_to_grid()
 
 	if moving_up:
@@ -70,13 +107,11 @@ func _on_area_entered(area: Area2D) -> void:
 	if is_dead:
 		return
 
-	# Platform takes priority
-	if area.collision_layer & 4:  # platform layer
+	if area.collision_layer & 4:
 		on_platform = area
 		return
 
-	# Deadly only if not on platform
-	if area.collision_layer & 2:  # deadly layer
+	if area.collision_layer & 2:
 		if on_platform == null:
 			die()
 
@@ -88,12 +123,13 @@ func die() -> void:
 	if is_dead:
 		return
 	is_dead = true
-	sprite.frame = 7  # Death frame
+	sprite.frame = 7
 	died.emit()
 
 func reset() -> void:
 	is_dead = false
 	grid_pos = Vector2i(4, 12)
 	on_platform = null
+	is_touching = false
 	snap_to_grid()
 	sprite.frame = 0
