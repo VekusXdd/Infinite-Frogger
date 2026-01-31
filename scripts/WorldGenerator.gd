@@ -108,9 +108,16 @@ func update_scroll(delta: float, scroll_speed: float) -> void:
 		rows.erase(row)
 		row.queue_free()
 
-	# Spawn new rows at top
-	while next_row_y + (rows.size() * TILE_SIZE) > -BUFFER_ROWS * TILE_SIZE:
-		spawn_next_row()
+	# Spawn new rows at top if the topmost row isn't high enough
+	if rows.size() > 0:
+		var min_y: float = rows[0].position.y
+		for row in rows:
+			if row.position.y < min_y:
+				min_y = row.position.y
+
+		while min_y > -BUFFER_ROWS * TILE_SIZE:
+			spawn_next_row()
+			min_y = next_row_y + TILE_SIZE
 
 func set_distance(dist: int) -> void:
 	current_distance = dist
