@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/Frog.gd" id="2_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_frog"]
-size = Vector2(24, 24)
+size = Vector2(20, 20)
 
 [node name="Frog" type="Area2D"]
 collision_layer = 1

@@ -9,8 +9,8 @@ func _ready() -> void:
 	# Pick random car color (0-3)
 	sprite.frame = randi() % 4
 
-	# Flip sprite based on direction
-	sprite.flip_h = direction < 0
+	# Flip sprite based on direction (sprites face left by default)
+	sprite.flip_h = direction > 0
 
 func _process(delta: float) -> void:
 	position.x += speed * direction * delta
@@ -18,4 +18,4 @@ func _process(delta: float) -> void:
 func set_direction(dir: int) -> void:
 	direction = dir
 	if sprite:
-		sprite.flip_h = direction < 0
+		sprite.flip_h = direction > 0

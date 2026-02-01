@@ -59,32 +59,30 @@ func get_swipe_direction(swipe: Vector2) -> Vector2i:
 		return Vector2i(0, 1) if swipe.y > 0 else Vector2i(0, -1)
 
 func set_sprite_for_direction(direction: Vector2i) -> void:
+	sprite.frame = 0
 	if direction == Vector2i(0, -1):
-		sprite.frame = 0
+		sprite.rotation_degrees = 0
 	elif direction == Vector2i(0, 1):
-		sprite.frame = 4
+		sprite.rotation_degrees = 180
 	elif direction == Vector2i(-1, 0):
-		sprite.frame = 6
+		sprite.rotation_degrees = -90
 	elif direction == Vector2i(1, 0):
-		sprite.frame = 2
+		sprite.rotation_degrees = 90
 
 func handle_input() -> void:
 	var direction := Vector2i.ZERO
 
 	if Input.is_action_just_pressed("move_up"):
 		direction = Vector2i(0, -1)
-		sprite.frame = 0
 	elif Input.is_action_just_pressed("move_down"):
 		direction = Vector2i(0, 1)
-		sprite.frame = 4
 	elif Input.is_action_just_pressed("move_left"):
 		direction = Vector2i(-1, 0)
-		sprite.frame = 6
 	elif Input.is_action_just_pressed("move_right"):
 		direction = Vector2i(1, 0)
-		sprite.frame = 2
 
 	if direction != Vector2i.ZERO:
+		set_sprite_for_direction(direction)
 		try_move(direction)
 
 func try_move(direction: Vector2i) -> void:
@@ -95,7 +93,10 @@ func try_move(direction: Vector2i) -> void:
 
 	grid_pos = new_pos
 	on_platform = null
-	snap_to_grid()
+
+	# Snap X to grid column, move Y relative to current position
+	position.x = grid_pos.x * TILE_SIZE + TILE_SIZE / 2
+	position.y += direction.y * TILE_SIZE
 
 	if moving_up:
 		moved_up.emit()
@@ -133,3 +134,4 @@ func reset() -> void:
 	is_touching = false
 	snap_to_grid()
 	sprite.frame = 0
+	sprite.rotation_degrees = 0

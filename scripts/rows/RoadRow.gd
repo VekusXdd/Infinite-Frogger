@@ -3,6 +3,9 @@ extends Node2D
 const TILE_SIZE := 32
 const GRID_WIDTH := 10
 const SCREEN_WIDTH := 320
+const CAR_WIDTH := 28
+const TRUCK_WIDTH := 60
+const MIN_VEHICLE_GAP := 20
 
 enum RowType { SAFE, ROAD, RIVER }
 var row_type := RowType.ROAD
@@ -36,12 +39,28 @@ func generate_tiles() -> void:
 
 func spawn_initial_cars() -> void:
 	var num_cars := randi_range(2, 3)
-	for i in range(num_cars):
+	var max_width := TRUCK_WIDTH if allow_trucks else CAR_WIDTH
+	var min_spacing := max_width + MIN_VEHICLE_GAP
+
+	var positions: Array[float] = []
+	var attempts := 0
+	while positions.size() < num_cars and attempts < 100:
+		var pos := randf_range(max_width / 2, SCREEN_WIDTH - max_width / 2)
+		var valid := true
+		for existing_pos in positions:
+			if abs(pos - existing_pos) < min_spacing:
+				valid = false
+				break
+		if valid:
+			positions.append(pos)
+		attempts += 1
+
+	for pos in positions:
 		var dir := car_direction
 		if bidirectional and randi() % 2 == 0:
 			dir = -car_direction
 		var vehicle := create_vehicle_with_direction(dir)
-		vehicle.position = Vector2(randf_range(0, SCREEN_WIDTH), TILE_SIZE / 2)
+		vehicle.position = Vector2(pos, TILE_SIZE / 2)
 		cars.add_child(vehicle)
 
 func create_random_vehicle() -> Area2D:

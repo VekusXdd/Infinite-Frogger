@@ -11,8 +11,8 @@ func _ready() -> void:
 	sprite1.frame = color
 	sprite2.frame = color
 
-	sprite1.flip_h = direction < 0
-	sprite2.flip_h = direction < 0
+	sprite1.flip_h = direction > 0
+	sprite2.flip_h = direction > 0
 
 func _process(delta: float) -> void:
 	position.x += speed * direction * delta
@@ -20,5 +20,5 @@ func _process(delta: float) -> void:
 func set_direction(dir: int) -> void:
 	direction = dir
 	if sprite1 and sprite2:
-		sprite1.flip_h = direction < 0
-		sprite2.flip_h = direction < 0
+		sprite1.flip_h = direction > 0
+		sprite2.flip_h = direction > 0

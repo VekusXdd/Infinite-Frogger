@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/obstacles/Car.gd" id="2_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_car"]
-size = Vector2(28, 24)
+size = Vector2(24, 20)
 
 [node name="Car" type="Area2D"]
 collision_layer = 2

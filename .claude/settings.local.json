@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nAdd Infinite Frogger game design document\n\nDefines core gameplay: endless vertical Frogger with auto-scroll,\nclassic roads/rivers terrain, distance-based scoring, instant\nrestarts, and progressive difficulty with pattern milestones.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nAdd detailed implementation plan\n\n16 bite-sized tasks covering:\n- Core game structure \\(scenes, scripts, HUD\\)\n- Frog movement and collision\n- Terrain types \\(safe, road, river\\)\n- Procedural generation and auto-scroll\n- Difficulty milestones \\(300m, 500m, 750m\\)\n- UI overlays \\(title, death\\)\n- Persistence and touch input\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nfeat: add main scene with game state and HUD\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nfeat: add frog with grid-based hop movement\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git commit:*)"
+    ]
+  }
+}

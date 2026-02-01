@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://crocodile"]
+[gd_scene format=3 uid="uid://crocodile"]
 
 [ext_resource type="Texture2D" path="res://Assets/croc.png" id="1_texture"]
 [ext_resource type="Script" path="res://scripts/obstacles/Crocodile.gd" id="2_script"]
